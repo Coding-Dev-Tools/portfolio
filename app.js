@@ -77,7 +77,7 @@
   if (wbRunCheck && wbTechOut) {
     wbRunCheck.addEventListener("click", () => {
       wbTechOut.textContent =
-        "BLOCKED (2 integration defects caught prior to production sync):\n" +
+        "BLOCKED (2 simulated integration defects):\n" +
         "1. [HTTP 400 Schema] effective_date='11/16/2026' rejected; normalize to ISO-8601 (2026-11-16) in Zapier/Python formatter.\n" +
         "2. [Stripe Webhook 400] Middleware ran JSON.parse() before HMAC-SHA256 verification; pass raw request bytes to constructEvent().";
     });
@@ -104,11 +104,11 @@
   };
 
   const FOCUS_NOTES = {
-    healthcare: "Healthcare Operations Lens: Highlights remote supervision of up to 80 specialists across 900+ clinical sites and 200+ CenterWell locations, Medicaid/payer eligibility QA, after-hours clinical routing, and Epic/Jira/CRM SOPs.",
-    lnd: "Enablement & L&D Lens: Highlights the Healthcare QA calibration matrix, ADDIE onboarding curriculum, 45-minute vILT run-of-show, 1-page job aid, decision tree, and AI content review gate.",
-    ops: "Escalations & QA Lens: Highlights primary-source record verification, confirmed warm handoffs, live pre-release QA gates, and unit-tested CSV access-rule validation.",
-    cs: "Tech Support & SaaS Lens: Highlights self-service onboarding, REST API/webhook and Stripe billing troubleshooting, 11,800+ member user enablement, and clear customer update templates.",
-    data: "Automation & AI QA Lens: Highlights live browser QA gating, Python verification patterns, Zapier/REST webhook diagnostics, and client-side CSV schema validation.",
+    healthcare: "Start with the payer escalation playbook for examples of eligibility checks, after-hours handoffs, and prior-authorization review.",
+    lnd: "The remote onboarding kit includes a 45-minute facilitator guide, a printable job aid, and a short quiz.",
+    ops: "The escalation decision tree shows how to verify records, confirm a handoff, and document next steps.",
+    cs: "The webhook guide shows how to diagnose API permissions, date formatting, and Stripe signature failures.",
+    data: "Try the browser-based AI review and CSV validator to see examples of catching errors before release.",
   };
 
   function applyFilter(key, updateQuery = true) {
@@ -135,7 +135,7 @@
     if (statusEl) {
       const activeLabel = buttons
         .find((b) => b.getAttribute("data-filter") === normalized)
-        ?.textContent?.replace(/\s*\(\d+\)\s*$/, "")
+        ?.textContent
         .trim();
       statusEl.textContent =
         normalized === "all"
@@ -162,6 +162,8 @@
       }
       window.history.replaceState({}, "", url.toString());
     }
+
+    return normalized;
   }
 
   buttons.forEach((btn) => {
@@ -169,5 +171,10 @@
   });
 
   const params = new URLSearchParams(window.location.search);
-  applyFilter(params.get("focus") || "all", false);
+  const initialFocus = applyFilter(params.get("focus") || "all", false);
+
+  if (initialFocus !== "all" && !window.location.hash) {
+    document.getElementById("samples-heading")?.focus({ preventScroll: true });
+    document.getElementById("work-samples")?.scrollIntoView({ block: "start", behavior: "instant" });
+  }
 })();

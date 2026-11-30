@@ -249,57 +249,35 @@ a:hover {
   color: #99f6e4;
 }
 
-.lens-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(148, 163, 184, 0.22);
+#action-status:empty {
+  margin: 0;
 }
 
-.lens-label {
-  font-size: 0.82rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #94a3b8;
+.featured-samples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 22px;
 }
 
-.hero.hero-dark .filter-pill {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(148, 163, 184, 0.32);
-  color: #e2e8f0;
+.featured-samples a {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
 }
 
-.hero.hero-dark .filter-pill:hover {
+.featured-samples a:hover {
   border-color: #5eead4;
   color: #ffffff;
 }
 
-.hero.hero-dark .filter-pill[aria-pressed="true"] {
-  background: #0f766e;
-  border-color: #2dd4bf;
-  color: #ffffff;
-}
-
-.hero.hero-dark .callout-hero {
-  background: rgba(20, 184, 166, 0.14);
-  border: 1px solid rgba(45, 212, 191, 0.38);
-  border-left: 4px solid #2dd4bf;
-  color: #e2e8f0;
-}
-
-.hero.hero-dark .scope-card {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(148, 163, 184, 0.22);
-}
-
-.hero.hero-dark .scope-value {
-  color: #5eead4;
-}
-
-.hero.hero-dark .scope-label {
-  color: #cbd5e1;
+.featured-samples a > span {
+  color: #99f6e4;
+  font-size: 0.82rem;
 }
 
 .eyebrow {
@@ -334,7 +312,8 @@ a:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 12px 0 4px;
+  align-items: center;
+  margin: 16px 0 0;
 }
 
 .avail-pill {
@@ -390,39 +369,9 @@ a:hover {
   color: var(--ink);
 }
 
-.scope-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 22px;
-}
-
-.scope-card {
-  min-width: 0;
-  overflow-wrap: break-word;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  box-shadow: var(--shadow-sm);
-}
-
-.scope-value {
-  font-size: 1.32rem;
-  font-weight: 800;
-  color: var(--ink);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-
-.scope-label {
-  margin-top: 5px;
-  font-size: 0.84rem;
-  color: var(--muted);
-}
-
 .section {
   margin-top: 46px;
+  scroll-margin-top: 80px;
 }
 
 .section-header {
@@ -1055,8 +1004,8 @@ pre {
 }
 
 @media (max-width: 960px) {
-  .scope-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .section {
+    scroll-margin-top: 150px;
   }
   .card-grid,
   .flow-tracks {
@@ -1079,7 +1028,26 @@ pre {
     white-space: nowrap;
   }
   .hero {
-    padding: 22px 16px;
+    padding: 20px 16px;
+  }
+  .hero.hero-dark h1 {
+    font-size: 1.72rem;
+  }
+  .hero.hero-dark .hero-subtitle {
+    font-size: 1rem;
+  }
+  .hero-resume-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .hero-resume-links a {
+    padding: 8px;
+    text-align: center;
+  }
+  .featured-samples {
+    margin-top: 16px;
   }
   .panel,
   .role-card,
@@ -1092,7 +1060,7 @@ pre {
   .footer {
     padding: 16px 14px 32px;
   }
-  .scope-grid,
+  .featured-samples,
   .card-grid,
   .card-grid-2,
   .diff-grid,
@@ -1128,6 +1096,18 @@ pre {
   }
 }
 
+@media (max-width: 360px) {
+  .hero.hero-dark h1 {
+    font-size: 1.45rem;
+  }
+  .hero.hero-dark .hero-subtitle {
+    line-height: 1.45;
+  }
+  .featured-samples a {
+    padding: 9px 12px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1155,8 +1135,9 @@ pre {
   .skip-link,
   .breadcrumb,
   .filter-bar,
-  .lens-bar,
+  .featured-samples,
   .hero-actions,
+  #focus-callout,
   .tab-strip,
   #filter-status,
   #live-workbench,
@@ -1181,16 +1162,12 @@ pre {
   }
   .hero.hero-dark h1,
   .hero.hero-dark .hero-subtitle,
-  .hero.hero-dark .scope-value,
-  .hero.hero-dark .scope-label,
   .hero.hero-dark .hero-note {
     color: #0f172a !important;
     background: transparent !important;
   }
-  .hero.hero-dark .scope-card,
   .hero.hero-dark .avail-pill,
-  .hero.hero-dark .eyebrow,
-  .hero.hero-dark .callout-hero {
+  .hero.hero-dark .eyebrow {
     color: #0f172a !important;
     background: #f8fafc !important;
     border-color: #cbd5e1 !important;
@@ -1204,8 +1181,7 @@ pre {
   .panel,
   .card,
   .role-card,
-  .info-panel,
-  .scope-card {
+  .info-panel {
     box-shadow: none;
     break-inside: avoid;
     page-break-inside: avoid;

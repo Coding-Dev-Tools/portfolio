@@ -45,13 +45,14 @@ FORBIDDEN_REGEXES: tuple[tuple[str, str], ...] = (
     ("associate_arts", r"Associate of Arts"),
     ("clover_health", r"Clover Health"),
     ("queue_gov", r"\bqueue\s+governance\b"),
+    ("clinical_supervision", r"\b(?:clinical supervision|supervising remote clinical)\b"),
     ("ai_assisted_dev", r"\bai-assisted\s+development\b"),
     ("nine_years", r"\bnine\s+years\b"),
     ("at_haasonline", r"\bat\s+haasonline\b"),
     ("haasonline_bar", r"\bhaasonline\s*\|"),
     ("community_mgr", r"\bcommunity\s+manager\b"),
-    ("private_street", r"Keeneland"),
-    ("private_phone", r"979-2884"),
+    ("private_street", r"\b\d{1,6}\s+(?:[a-z0-9]+\s+){1,5}(?:street|st|drive|dr|avenue|ave|road|rd|lane|ln|boulevard|blvd)\b"),
+    ("private_phone", r"(?<![\w-])(?:\+1[ .-]*)?(?:\(\d{3}\)|\d{3})[ .-]+\d{3}[ .-]+\d{4}(?![\w-])"),
     ("raw_backticks", r"`480 rows`"),
 )
 
@@ -165,6 +166,7 @@ class TestPortfolioContentAndLinks(unittest.TestCase):
             reader = PdfReader(str(pdf_path))
             self.assertEqual(len(reader.pages), 1, f"{pdf_path.name} must be 1 page")
             pdf_text = "\n".join((p.extract_text() or "") for p in reader.pages)
+            self.assertNotRegex(pdf_text, r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", f"Non-printable character in {pdf_path.name}")
             for name, pat in FORBIDDEN_REGEXES:
                 self.assertIsNone(
                     re.search(pat, pdf_text, flags=re.IGNORECASE),
@@ -314,8 +316,36 @@ class TestPortfolioBrowserInteractions(unittest.TestCase):
                     else None,
                 )
 
-                # 1. Homepage filters, URL query updates, adaptive callout, inline workbench, and invalid focus fallback
-                page.goto(f"{base}/index.html?focus=healthcare", wait_until="load")
+                # 1. The homepage opens work samples directly and retains role-focused filtering.
+                page.goto(f"{base}/index.html", wait_until="load")
+                featured = page.get_by_role("navigation", name="Featured work samples")
+                self.assertTrue(featured.is_visible())
+                self.assertEqual(
+                    featured.get_by_role("link").evaluate_all("(links) => links.map(link => link.getAttribute('href'))"),
+                    [
+                        "./samples/healthcare-escalation-qa.html",
+                        "./samples/onboarding-vilt-module.html",
+                        "./samples/webhook-troubleshooting-job-aid.html",
+                    ],
+                )
+                featured.get_by_role("link", name="Payer escalation playbook", exact=False).click()
+                self.assertTrue(page.url.endswith("/samples/healthcare-escalation-qa.html"))
+                page.locator("a.breadcrumb").click()
+                self.assertIn("focus=healthcare", page.url)
+                self.assertEqual(page.evaluate("document.activeElement.id"), "samples-heading")
+                heading = page.locator("#samples-heading")
+                self.assertGreaterEqual(heading.bounding_box()["y"], 63)
+                self.assertLess(heading.bounding_box()["y"] + heading.bounding_box()["height"], page.viewport_size["height"])
+
+                mobile = browser.new_page(viewport={"width": 390, "height": 844})
+                mobile.goto(f"{base}/index.html?focus=healthcare", wait_until="load")
+                mobile_heading = mobile.locator("#samples-heading")
+                mobile_box = mobile_heading.bounding_box()
+                self.assertEqual(mobile.evaluate("document.activeElement.id"), "samples-heading")
+                mobile_header = mobile.locator(".topbar").bounding_box()
+                self.assertGreaterEqual(mobile_box["y"], mobile_header["y"] + mobile_header["height"])
+                self.assertLess(mobile_box["y"] + mobile_box["height"], 844)
+                mobile.close()
                 self.assertEqual(page.locator("[data-categories]:not(.is-hidden)").count(), 4)
                 self.assertTrue(page.locator("#focus-callout").is_visible())
 
